@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Automation test</title>
+<style>
+body { font: 16px Arial, sans-serif; margin: 8px; }
+#hover-me:hover { background: rgb(0, 128, 0); }
+</style>
+</head>
+<body>
+<input id="name"> <button id="go">Go</button>
+<div id="out"></div>
+<div id="hover-me" style="width: 120px; height: 30px">hover</div>
+<div id="double" style="width: 120px; height: 30px">double</div>
+<div id="keys"></div>
+<div id="hidden" style="display: none">hidden</div>
+<div style="height: 2000px"></div>
+<button id="far">Far</button>
+<script>
+document.getElementById('go').addEventListener('click', function () {
+  document.getElementById('out').textContent = 'Hello, ' + document.getElementById('name').value;
+});
+document.getElementById('double').addEventListener('dblclick', function () { this.textContent = 'double clicked'; });
+document.getElementById('far').addEventListener('click', function () { this.textContent = 'clicked'; });
+document.addEventListener('keydown', function (e) {
+  if (e.target === document.body || e.target === document.documentElement) document.getElementById('keys').textContent += e.key + (e.ctrlKey ? '+ctrl' : '') + ';';
+});
+setTimeout(function () {
+  var late = document.createElement('div');
+  late.id = 'late';
+  late.textContent = 'late';
+  document.body.appendChild(late);
+}, 300);
+console.log('page ready');
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+# build output: build\<preset> (objects, .lib, .pdb), dist\<preset> (.exe, .dll)
+/build/
+/dist/
+.vs/
+*.user

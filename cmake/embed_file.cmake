@@ -1,0 +1,17 @@
+# a char array, not a string literal: MSVC limits one literal to 64 KB
+# ${STRINGS} (strings.js) goes in place of the <script src> that loads it
+file(READ "${IN}" hex HEX)
+file(READ "${STRINGS}" strings HEX)
+string(HEX "<script nonce=\"devtools\" src=\"strings.js\"></script>" tag)
+string(HEX "<script nonce=\"devtools\">" open)
+string(HEX "</script>" close)
+string(FIND "${hex}" "${tag}" at)
+if(at EQUAL -1)
+    message(FATAL_ERROR "${IN} has no <script> for strings.js")
+endif()
+string(REPLACE "${tag}" "${open}${strings}${close}" hex "${hex}")
+string(LENGTH "${hex}" len)
+string(REGEX REPLACE "([0-9a-f][0-9a-f])" "0x\\1," bytes "${hex}")
+string(REGEX REPLACE "((0x..,){32})" "\\1\n" bytes "${bytes}")
+math(EXPR size "${len} / 2")
+file(WRITE "${OUT}" "// Generated from ${IN} by embed_file.cmake; do not edit.\n#include <string>\n\nnamespace yurba::html::devtools\n{\n\tstatic const unsigned char k_frontend[${size}] = {\n${bytes}\n\t};\n\n\tconst std::string& frontend_html()\n\t{\n\t\tstatic const std::string page(reinterpret_cast<const char*>(k_frontend), sizeof(k_frontend));\n\t\treturn page;\n\t}\n}\n")
